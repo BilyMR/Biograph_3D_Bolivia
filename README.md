@@ -6,7 +6,7 @@
 
 ---
 
-## 📌 Descripción del Proyecto
+## Descripción
 
 **BioGraph 3D Bolivia** es una plataforma interactiva tridimensional diseñada para la consolidación, análisis longitudinal y auditoría actuarial de seguros de salud en Santa Cruz de la Sierra. Integra registros clínicos procedentes de prestadores de alta complejidad (**Clínica Incor**, **Clínica Foianini**, **Clínica Las Américas** y **Clínica Buena Salud**) para modelar el *Patient Journey* de 16 afiliados, detectando patrones epidemiológicos estacionales y analizando desviaciones financieras de siniestralidad (costos en Bolivianos, Bs).
 
@@ -14,13 +14,13 @@ La aplicación combina **Three.js** con técnicas avanzadas de **retroingenierí
 
 ---
 
-## 🚀 Características Principales
+## Características Principales
 
 1. **4 Vistas Tridimensionales Dinámicas:**
-   - **📈 Trayectoria:** Eje temporal $X \in [-22, +22]$ con carriles paralelos en $Z$ y trazado de eventos clínicos interconectados.
-   - **🧬 Especialidades:** Agrupación espacial (clustering radial) por rama médica (*Cardiología, Traumatología, Oncología, Neurología y Pediatría*).
-   - **📍 Clínicas SCZ:** Distribución territorial por prestador de salud y zonas de Santa Cruz (Equipetrol, Casco Viejo, Zona Sur y Zona Norte).
-   - **💰 Siniestralidad:** Podio ascendente 3D ordenado por costo acumulado en Bs para aislar casos de alto impacto financiero.
+   - **Trayectoria:** Eje temporal $X \in [-22, +22]$ con carriles paralelos en $Z$ y trazado de eventos clínicos interconectados.
+   - **Especialidades:** Agrupación espacial (clustering radial) por rama médica (*Cardiología, Traumatología, Oncología, Neurología y Pediatría*).
+   - **Clínicas SCZ:** Distribución territorial por prestador de salud y zonas de Santa Cruz (Equipetrol, Casco Viejo, Zona Sur y Zona Norte).
+   - **Siniestralidad:** Podio ascendente 3D ordenado por costo acumulado en Bs para aislar casos de alto impacto financiero.
 
 2. **Modelos 3D Animados con Skinning (Mixamo):**
    - 4 archivos binarios glTF/GLB (`hombre1/2.glb`, `mujer1/2.glb`) instanciados eficientemente en VRAM mediante `SkeletonUtils.clone()`.
@@ -41,7 +41,7 @@ La aplicación combina **Three.js** con técnicas avanzadas de **retroingenierí
 
 ---
 
-## 📂 Arquitectura Modular del Código
+## Arquitectura Modular del Código
 
 ```text
 graifcos/
@@ -72,27 +72,7 @@ graifcos/
 
 ---
 
-## 🛠️ Cómo Ejecutar Localmente
-
-Al utilizar módulos ES6 nativos (`type="module"`), debe ejecutarse sobre un servidor local:
-
-1. **Con VS Code:**
-   - Instala la extensión **Live Server**.
-   - Haz clic derecho en `graifcos/index.html` $\rightarrow$ **"Open with Live Server"**.
-
-2. **Con Node.js / NPM:**
-   ```bash
-   npx serve .
-   ```
-
-3. **Con Python:**
-   ```bash
-   python -m http.server 8000
-   ```
-
----
-
-## 🩺 Hallazgos Clave de Auditoría en Santa Cruz
+## Hallazgos Clave de Auditoría en Santa Cruz
 
 - **Siniestralidad Total:** Bs 326,600 (Promedio: Bs 20,413 por paciente).
 - **Asimetría del Gasto:** Oncología (Bs 117,300) y Cardiología (Bs 95,800) absorben el **65.2% del presupuesto** en solo 6 casos.
