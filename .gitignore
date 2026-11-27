@@ -1,0 +1,9 @@
+# Ignorar carpeta temporal de descargas pesadas (> 100 MB bloqueados por GitHub)
+datos/
+
+# Archivos de respaldo y temporales
+*.old_backup
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db
