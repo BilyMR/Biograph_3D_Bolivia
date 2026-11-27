@@ -1,7 +1,4 @@
-// ============================================================================
-// BioGraph 3D Santa Cruz, Bolivia — Configuración y Constantes del Sistema
-// Informática Médica & Auditoría Actuarial en Salud
-// ============================================================================
+
 
 export const CLINICAS_CONFIG = {
   "Clínica Incor": {

@@ -1,12 +1,10 @@
-// ============================================================================
-// BioGraph 3D — Controlador y Reproductor de Línea de Tiempo (2026)
-// Análisis de Picos Estacionales, Siniestralidad y Evolución Cronológica
-// ============================================================================
+
+
 import { MESES } from './config.js';
 
 let isPlaying = false;
 let playInterval = null;
-let currentDayOfYear = 365; // Por defecto: ver todo el año
+let currentDayOfYear = 365; 
 let onDateChangeListener = null;
 
 const startOfYear = new Date("2026-01-01T00:00:00");
@@ -83,13 +81,12 @@ export function initTimelineController(onDateChange) {
       btnPlay.classList.add('playing');
     }
 
-    // Si ya estamos al final del año, reiniciar al inicio
     if (currentDayOfYear >= 365) {
       currentDayOfYear = 1;
     }
 
     playInterval = setInterval(() => {
-      currentDayOfYear += 3; // Avanza de a 3 días por tick
+      currentDayOfYear += 3; 
       if (currentDayOfYear >= 365) {
         currentDayOfYear = 365;
         updateDisplay(currentDayOfYear, true);
@@ -112,7 +109,6 @@ export function initTimelineController(onDateChange) {
     }
   }
 
-  // Inicialización con el año completo visible
   updateDisplay(365, false);
 
   return {

@@ -1,7 +1,5 @@
-// ============================================================================
-// BioGraph 3D — Carga y Gestión de Modelos 3D y Animaciones de Mixamo (Tema 4)
-// Carga de GLB, fijación de animaciones in-place y clonación con SkeletonUtils
-// ============================================================================
+
+
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
@@ -13,16 +11,12 @@ export const genderAssets = {
   F: { walkGltf: null, idleGltf: null }
 };
 
-/**
- * Corrige el desplazamiento del hueso 'Hips' para que las animaciones de marcha
- * o respiración se reproduzcan "in-place" (en el lugar exacto del paciente).
- */
 export function makeClipInPlace(clip) {
   if (!clip) return null;
   const clonedClip = clip.clone();
 
   clonedClip.tracks.forEach(track => {
-    // Si es la pista de traslación del Hips (caderas), fijamos X y Z para evitar que el personaje se desplace
+    
     if (track.name.toLowerCase().includes('hips') && track.name.endsWith('.position')) {
       const values = track.values;
       const baseX = values[0];
@@ -37,9 +31,6 @@ export function makeClipInPlace(clip) {
   return clonedClip;
 }
 
-/**
- * Carga segura de un archivo GLB con Promesa
- */
 export function tryLoadGLB(url) {
   return new Promise((resolve) => {
     gltfLoader.load(
@@ -54,9 +45,6 @@ export function tryLoadGLB(url) {
   });
 }
 
-/**
- * Carga de los 4 archivos de modelos principales de Mixamo (Hombre y Mujer, Walk e Idle)
- */
 export async function loadModelAssets(onStatusUpdate) {
   if (onStatusUpdate) onStatusUpdate("Cargando assets 3D: hombre1.glb, hombre2.glb, mujer1.glb, mujer2.glb...");
 
@@ -84,9 +72,6 @@ export async function loadModelAssets(onStatusUpdate) {
   return genderAssets;
 }
 
-/**
- * Instancia un personaje individual a partir de los assets clonados con SkeletonUtils
- */
 export function instantiateCharacter(sexo, estadoAnimacion, modelScale, pickableMeshes, parentWrapper) {
   const sexKey = sexo === 'F' ? 'F' : 'M';
   const isIdle = estadoAnimacion.includes('idle');
@@ -100,7 +85,7 @@ export function instantiateCharacter(sexo, estadoAnimacion, modelScale, pickable
   const actionsMap = { walk: null, idle: null };
 
   if (chosenGltf && chosenGltf.scene) {
-    // Clonación de la jerarquía de huesos mediante SkeletonUtils
+    
     characterRoot = SkeletonUtils.clone(chosenGltf.scene);
     characterRoot.scale.setScalar(modelScale);
 
@@ -132,12 +117,12 @@ export function instantiateCharacter(sexo, estadoAnimacion, modelScale, pickable
       : (actionsMap.walk || actionsMap.idle);
 
     if (activeAction) {
-      // Ajuste de velocidad según la gravedad del paso (marcha normal vs marcha claudicante / dolor)
+      
       activeAction.timeScale = estadoAnimacion === 'walk_limp' ? 0.62 : 1.0;
       activeAction.play();
     }
   } else {
-    // Geometría procedural de respaldo (cápsula estilizada) si no hay modelo GLB cargado
+    
     const capsuleGeo = new THREE.CapsuleGeometry(0.36 * modelScale, 1.1 * modelScale, 8, 16);
     const capsuleMat = new THREE.MeshStandardMaterial({
       color: sexo === 'F' ? 0xf472b6 : 0x60a5fa,
@@ -153,9 +138,6 @@ export function instantiateCharacter(sexo, estadoAnimacion, modelScale, pickable
   return { characterRoot, mixer, actionsMap };
 }
 
-/**
- * Soporte para que el usuario o docente suba sus propios .glb desde el navegador
- */
 export function setupGlbUpload(inputElement, onNewModelsLoaded) {
   if (!inputElement) return;
 

@@ -1,7 +1,3 @@
-/* ==========================================================================
-   BioGraph 3D — Estilos Principales y Variables Globales
-   ========================================================================== */
-
 :root {
   --bg-dark: #040711;
   --panel-bg: rgba(9, 15, 29, 0.88);
@@ -19,15 +15,12 @@
   --radius-md: 10px;
   --radius-lg: 14px;
 }
-
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
   font-family: var(--font-family);
 }
-
-/* Scrollbars estilizadas y sutiles */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -43,7 +36,6 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(56, 189, 248, 0.75);
 }
-
 body {
   background-color: var(--bg-dark);
   color: var(--text-main);
@@ -52,7 +44,6 @@ body {
   height: 100vh;
   user-select: none;
 }
-
 #canvas-container {
   width: 100%;
   height: 100%;
@@ -60,8 +51,6 @@ body {
   inset: 0;
   z-index: 1;
 }
-
-/* Capa Maestra de la Interfaz (Evita superposiciones bruscas) */
 #ui-layout {
   position: absolute;
   inset: 0;
@@ -72,8 +61,6 @@ body {
   gap: 10px;
   pointer-events: none;
 }
-
-/* Capa de Etiquetas 2D en el Espacio Tridimensional */
 #labels-layer {
   position: absolute;
   inset: 0;
@@ -81,7 +68,6 @@ body {
   z-index: 5;
   overflow: hidden;
 }
-
 .world-label {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -97,8 +83,6 @@ body {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   letter-spacing: 0.3px;
 }
-
-/* Pantalla de Carga de Assets */
 #loader-overlay {
   position: fixed;
   inset: 0;
@@ -111,7 +95,6 @@ body {
   gap: 16px;
   transition: opacity 0.45s ease;
 }
-
 .spinner {
   width: 48px;
   height: 48px;
@@ -120,7 +103,6 @@ body {
   border-radius: 50%;
   animation: spin 0.85s linear infinite;
 }
-
 #loader-text {
   font-size: 0.82rem;
   color: var(--accent);
@@ -129,7 +111,6 @@ body {
   text-align: center;
   line-height: 1.4;
 }
-
 @keyframes spin {
   to { transform: rotate(360deg); }
 }

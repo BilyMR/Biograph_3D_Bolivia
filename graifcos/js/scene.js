@@ -1,7 +1,5 @@
-// ============================================================================
-// BioGraph 3D — Gestión de Escena, Iluminación, Cámaras y Sombras (Temas 4 y 5)
-// Soporte dual: Cámara Perspectiva y Axonométrica / Ortogonal Isométrica
-// ============================================================================
+
+
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as TWEEN from '@tweenjs/tween.js';
@@ -17,25 +15,19 @@ export let isOrtho = false;
 
 const frustumSize = 42;
 
-/**
- * Texturizado procedural 2D con repetición (s, t) (Lección 6: Texturas)
- */
 function createClinicalFloorTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
 
-  // Fondo clínico oscuro azul medianoche
   ctx.fillStyle = '#060a16';
   ctx.fillRect(0, 0, 256, 256);
 
-  // Cuadrícula médica / baldosas antisépticas
   ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
   ctx.lineWidth = 2;
   ctx.strokeRect(0, 0, 256, 256);
 
-  // Detalle central holográfico
   ctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
   ctx.fillRect(125, 125, 6, 6);
 
@@ -46,9 +38,6 @@ function createClinicalFloorTexture() {
   return texture;
 }
 
-/**
- * Inicializa la escena 3D, cámaras, luces y sombras
- */
 export function initSceneManager(containerElement) {
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x040711);
@@ -56,11 +45,9 @@ export function initSceneManager(containerElement) {
 
   const aspect = window.innerWidth / window.innerHeight;
 
-  // 1. Cámara en Perspectiva (Visión cónica natural)
   perspCamera = new THREE.PerspectiveCamera(44, aspect, 0.5, 300);
   perspCamera.position.set(6, 26, 44);
 
-  // 2. Cámara Ortográfica (Visión axonométrica isométrica para planimetría - Tema 5)
   orthoCamera = new THREE.OrthographicCamera(
     (-frustumSize * aspect) / 2,
     (frustumSize * aspect) / 2,
@@ -74,7 +61,6 @@ export function initSceneManager(containerElement) {
   activeCamera = perspCamera;
   isOrtho = false;
 
-  // 3. Renderer WebGL con Shadow Mapping
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -83,15 +69,13 @@ export function initSceneManager(containerElement) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   containerElement.appendChild(renderer.domElement);
 
-  // 4. Controles de Órbita
   controls = new OrbitControls(activeCamera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.06;
-  controls.maxPolarAngle = Math.PI / 2 - 0.02; // Evita cruzar por debajo del suelo
+  controls.maxPolarAngle = Math.PI / 2 - 0.02; 
   controls.minDistance = 6;
   controls.maxDistance = 140;
 
-  // 5. Sistema de Iluminación
   const ambientLight = new THREE.AmbientLight(0xdbeafe, 1.45);
   scene.add(ambientLight);
 
@@ -110,12 +94,10 @@ export function initSceneManager(containerElement) {
   dirLight.shadow.bias = -0.0004;
   scene.add(dirLight);
 
-  // Luz secundaria de relleno lateral
   const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
   fillLight.position.set(-25, 20, -20);
   scene.add(fillLight);
 
-  // 6. Piso Clínico Texturizado
   const floorGeo = new THREE.PlaneGeometry(84, 64);
   floorGeo.rotateX(-Math.PI / 2);
   const floorMat = new THREE.MeshStandardMaterial({
@@ -127,7 +109,6 @@ export function initSceneManager(containerElement) {
   floorMesh.receiveShadow = true;
   scene.add(floorMesh);
 
-  // 7. Evento Resize
   window.addEventListener('resize', handleResize);
 
   return { scene, renderer, activeCamera, controls };
@@ -148,9 +129,6 @@ function handleResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
-/**
- * Conmuta entre cámara en Perspectiva e Isométrica (Ortográfica)
- */
 export function setCameraProjection(useOrtho) {
   isOrtho = useOrtho;
   activeCamera = isOrtho ? orthoCamera : perspCamera;
@@ -159,9 +137,6 @@ export function setCameraProjection(useOrtho) {
   return isOrtho;
 }
 
-/**
- * Aplica un preset de cámara con animación fluida de Tween.js
- */
 export function applyCameraPreset(presetKey) {
   const preset = CAMERA_PRESETS[presetKey];
   if (!preset) return;
@@ -182,9 +157,6 @@ export function applyCameraPreset(presetKey) {
     .start();
 }
 
-/**
- * Enfoca suavemente la cámara sobre una posición (ej. paciente seleccionado)
- */
 export function focusCameraOn(targetVector3, offsetDistance = 10) {
   const currentCamPos = activeCamera.position;
   const direction = currentCamPos.clone().sub(targetVector3).normalize();

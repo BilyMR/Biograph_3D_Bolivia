@@ -1,7 +1,5 @@
-// ============================================================================
-// BioGraph 3D — Gestión de Cohorte Clínica y Vistas Espaciales (Temas 4 y 5)
-// Soporte de 4 Vistas Dinámicas: Trayectoria, Especialidad, Clínicas y Siniestralidad
-// ============================================================================
+
+
 import * as THREE from 'three';
 import * as TWEEN from '@tweenjs/tween.js';
 import { CLINICAS_CONFIG, ESPECIALIDADES_CONFIG, MESES } from './config.js';
@@ -22,9 +20,6 @@ export const specialtyGuidesGroup = new THREE.Group();
 export const clinicGuidesGroup = new THREE.Group();
 export const costRankingGuidesGroup = new THREE.Group();
 
-/**
- * Convierte una fecha ISO "YYYY-MM-DD" en coordenada temporal continua X ∈ [-22, 22]
- */
 export function dateToTimelineX(dateStr) {
   const date = new Date(dateStr + "T00:00:00");
   const start = new Date("2026-01-01T00:00:00");
@@ -32,16 +27,10 @@ export function dateToTimelineX(dateStr) {
   return ((dayOfYear - 1) / 364) * 44 - 22;
 }
 
-/**
- * Asigna carriles separados en el eje Z para cada paciente en la vista de trayectoria
- */
 export function indexToLaneZ(index, total) {
   return (index - (total - 1) / 2) * 2.2;
 }
 
-/**
- * Agrega una etiqueta 2D proyectable en el espacio 3D
- */
 export function registerWorldLabel(labelsContainer, text, pos3D, viewMode, borderColor = '#38bdf8') {
   const div = document.createElement('div');
   div.className = 'world-label';
@@ -51,9 +40,6 @@ export function registerWorldLabel(labelsContainer, text, pos3D, viewMode, borde
   worldLabels.push({ el: div, pos: pos3D, viewMode });
 }
 
-/**
- * Inicializa las guías visuales (discos, carriles, marcas de meses y centros médicos)
- */
 export function initGuides(scene, labelsContainer) {
   scene.add(trajectoryGuidesGroup);
   scene.add(specialtyGuidesGroup);
@@ -64,12 +50,10 @@ export function initGuides(scene, labelsContainer) {
   clinicGuidesGroup.visible = false;
   costRankingGuidesGroup.visible = false;
 
-  // 1. Marcas de Meses del Año 2026 en la vista de trayectoria
   MESES.forEach((mes, idx) => {
     const x = (idx / 11) * 44 - 22;
     registerWorldLabel(labelsContainer, `${mes} 2026`, new THREE.Vector3(x, 0.2, -19.5), 'TRAYECTORIA');
 
-    // Línea guía tenue en el suelo por mes
     const lineGeo = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(x, 0.02, -18.5),
       new THREE.Vector3(x, 0.02, 18.5)
@@ -78,7 +62,6 @@ export function initGuides(scene, labelsContainer) {
     trajectoryGuidesGroup.add(new THREE.Line(lineGeo, lineMat));
   });
 
-  // 2. Discos de Agrupación por Especialidad Médica
   Object.entries(ESPECIALIDADES_CONFIG).forEach(([esp, cfg]) => {
     const discGeo = new THREE.CircleGeometry(4.5, 48);
     discGeo.rotateX(-Math.PI / 2);
@@ -103,7 +86,6 @@ export function initGuides(scene, labelsContainer) {
     );
   });
 
-  // 3. Discos de Agrupación por Prestador Clínico de Santa Cruz
   Object.entries(CLINICAS_CONFIG).forEach(([clinica, cfg]) => {
     const discGeo = new THREE.CircleGeometry(5.2, 48);
     discGeo.rotateX(-Math.PI / 2);
@@ -128,7 +110,6 @@ export function initGuides(scene, labelsContainer) {
     );
   });
 
-  // 4. Guías de la Vista de Siniestralidad (Ranking de Costos Bs)
   const rankingLineGeo = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(-22, 0.04, 0),
     new THREE.Vector3(22, 0.04, 0)
@@ -140,9 +121,6 @@ export function initGuides(scene, labelsContainer) {
   registerWorldLabel(labelsContainer, "Alta Siniestralidad / UCI (Bs 30,000 - 45,000)", new THREE.Vector3(14, 0.3, -4), 'SINIESTRALIDAD', '#ef4444');
 }
 
-/**
- * Limpia la cohorte actual de la escena
- */
 export function clearCohort(scene) {
   patientNodes.forEach(node => {
     scene.remove(node.wrapper);
@@ -154,11 +132,8 @@ export function clearCohort(scene) {
   headBadgesList.length = 0;
 }
 
-/**
- * Construye la cohorte completa de pacientes en la escena 3D
- */
 export function buildCohort(patients, scene, pickableMeshes) {
-  // Conteo de agrupaciones para distribución angular uniforme en círculos
+  
   const specialtyCounts = {};
   const specialtyTotals = {};
   const clinicCounts = {};
@@ -172,7 +147,6 @@ export function buildCohort(patients, scene, pickableMeshes) {
     clinicCounts[p.clinica] = 0;
   });
 
-  // Ordenamiento para la vista de ranking de siniestralidad (costo ascendente)
   const sortedByCost = [...patients].sort((a, b) => a.costo - b.costo);
   const costRankMap = new Map();
   sortedByCost.forEach((p, rank) => costRankMap.set(p.paciente_id, rank));
@@ -181,11 +155,9 @@ export function buildCohort(patients, scene, pickableMeshes) {
     const wrapper = new THREE.Group();
     wrapper.userData.patientData = patient;
 
-    // Escala proporcional al impacto financiero (Costo acumulado en Bs)
     const normalizedCost = Math.min(1, Math.max(0, (patient.costo - 4000) / 38000));
     const modelScale = 0.95 + normalizedCost * 0.48;
 
-    // 1. Instanciación del Modelo 3D con SkeletonUtils y AnimationMixer
     const { characterRoot, mixer, actionsMap } = instantiateCharacter(
       patient.sexo,
       patient.estado_animacion,
@@ -196,7 +168,6 @@ export function buildCohort(patients, scene, pickableMeshes) {
     wrapper.add(characterRoot);
     if (mixer) mixers.push(mixer);
 
-    // 2. Emblema 3D Flotante sobre la cabeza (Especialidad médica)
     const headBadge = createSpecialtyHeadBadge(patient.especialidad, patient.color_incidencia, modelScale);
     headBadge.traverse(obj => {
       if (obj.isMesh) {
@@ -207,7 +178,6 @@ export function buildCohort(patients, scene, pickableMeshes) {
     wrapper.add(headBadge);
     headBadgesList.push(headBadge);
 
-    // 3. Aura Holográfica Dinámica en el Suelo (GLSL Shader)
     const auraSize = 1.5 + normalizedCost * 1.5;
     const auraGeo = new THREE.PlaneGeometry(auraSize, auraSize);
     auraGeo.rotateX(-Math.PI / 2);
@@ -223,16 +193,10 @@ export function buildCohort(patients, scene, pickableMeshes) {
     auraMesh.position.y = 0.03;
     wrapper.add(auraMesh);
 
-    // ==========================================
-    // CÁLCULO DE LAS 4 POSICIONES DINÁMICAS (M = T · R · S)
-    // ==========================================
-
-    // Posición 1: Trayectoria Temporal
     const trajX = dateToTimelineX(patient.fecha);
     const trajZ = indexToLaneZ(idx, patients.length);
     const trajPos = new THREE.Vector3(trajX, 0, trajZ);
 
-    // Posición 2: Población (Cluster por Especialidad)
     const espCfg = ESPECIALIDADES_CONFIG[patient.especialidad] || { coordenadasCluster: { x: 0, z: 0 } };
     const kEsp = specialtyCounts[patient.especialidad]++;
     const totEsp = specialtyTotals[patient.especialidad];
@@ -241,7 +205,6 @@ export function buildCohort(patients, scene, pickableMeshes) {
     const clusterEspZ = espCfg.coordenadasCluster.z + Math.sin(angleEsp) * 2.4;
     const clusterPos = new THREE.Vector3(clusterEspX, 0, clusterEspZ);
 
-    // Posición 3: Geográfica (Cluster por Centro Médico en Santa Cruz)
     const clinCfg = CLINICAS_CONFIG[patient.clinica] || { coordenadasCluster: { x: 0, z: 0 } };
     const kClin = clinicCounts[patient.clinica]++;
     const totClin = clinicTotals[patient.clinica];
@@ -250,19 +213,16 @@ export function buildCohort(patients, scene, pickableMeshes) {
     const geoZ = clinCfg.coordenadasCluster.z + Math.sin(angleClin) * 2.6;
     const geoPos = new THREE.Vector3(geoX, 0, geoZ);
 
-    // Posición 4: Siniestralidad (Ranking de Costos en Bs)
     const rank = costRankMap.get(patient.paciente_id) || 0;
     const rankX = ((rank / (patients.length - 1)) * 40) - 20;
     const rankZ = (rank % 2 === 0 ? 1 : -1) * 3.5;
-    const rankY = normalizedCost * 1.8; // Podio ascendente
+    const rankY = normalizedCost * 1.8; 
     const rankPos = new THREE.Vector3(rankX, rankY, rankZ);
 
-    // Posición inicial según la vista actual
     wrapper.position.copy(trajPos);
     wrapper.rotation.y = Math.PI / 2;
     scene.add(wrapper);
 
-    // Líneas del historial de eventos médicos (Patient Journey)
     const journeyObjects = [];
     if (patient.historial_eventos && patient.historial_eventos.length > 0) {
       const points = [];
@@ -304,9 +264,6 @@ export function buildCohort(patients, scene, pickableMeshes) {
   return patientNodes;
 }
 
-/**
- * Conmuta fluidamente entre las 4 vistas 3D mediante Tween.js
- */
 export function switchViewMode(targetView) {
   if (currentViewMode === targetView) return;
   currentViewMode = targetView;
@@ -322,7 +279,7 @@ export function switchViewMode(targetView) {
 
     if (targetView === 'TRAYECTORIA') {
       dest = node.trajPos;
-      targetRotY = Math.PI / 2; // Mirando hacia la derecha a lo largo del tiempo
+      targetRotY = Math.PI / 2; 
     } else if (targetView === 'POBLACION') {
       dest = node.clusterPos;
       targetRotY = Math.random() * Math.PI * 2;
@@ -331,7 +288,7 @@ export function switchViewMode(targetView) {
       targetRotY = Math.random() * Math.PI * 2;
     } else if (targetView === 'SINIESTRALIDAD') {
       dest = node.rankPos;
-      targetRotY = 0; // Mirando hacia el frente
+      targetRotY = 0; 
     }
 
     new TWEEN.Tween(node.wrapper.position)
@@ -346,9 +303,6 @@ export function switchViewMode(targetView) {
   });
 }
 
-/**
- * Filtra la cohorte según los criterios seleccionados en el HUD
- */
 export function filterCohort(criteria) {
   const {
     genero = 'TODOS',

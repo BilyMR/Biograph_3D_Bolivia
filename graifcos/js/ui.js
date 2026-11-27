@@ -1,7 +1,5 @@
-// ============================================================================
-// BioGraph 3D — Interfaz de Usuario, HUD, Raycaster y Proyecciones 2D (Tema 5)
-// Paneles Glassmorphism, Filtros Combinados, Ficha de Paciente y Consola JSON
-// ============================================================================
+
+
 import * as THREE from 'three';
 import { activeCamera, setCameraProjection, applyCameraPreset, focusCameraOn } from './scene.js';
 import { patientNodes, switchViewMode, filterCohort, currentViewMode, worldLabels } from './cohort.js';
@@ -24,9 +22,6 @@ export function initUI(pickableMeshes, onFiltersChanged, onApplyCustomJson) {
   const popupEl = document.getElementById('patient-popup');
   const consoleOut = document.getElementById('console-output');
 
-  // ==========================================================================
-  // 1. SELECTORES DE VISTA TRIDIMENSIONAL (4 MODOS)
-  // ==========================================================================
   const viewBtns = {
     'TRAYECTORIA': document.getElementById('btn-trayectoria'),
     'POBLACION': document.getElementById('btn-poblacion'),
@@ -43,9 +38,6 @@ export function initUI(pickableMeshes, onFiltersChanged, onApplyCustomJson) {
     });
   });
 
-  // ==========================================================================
-  // 2. PRESETS DE CÁMARA
-  // ==========================================================================
   const cameraSelect = document.getElementById('camera-presets');
   if (cameraSelect) {
     cameraSelect.addEventListener('change', (e) => {
@@ -53,9 +45,6 @@ export function initUI(pickableMeshes, onFiltersChanged, onApplyCustomJson) {
     });
   }
 
-  // ==========================================================================
-  // 3. FILTROS COMBINADOS & BÚSQUEDA EN TIEMPO REAL
-  // ==========================================================================
   const searchInput = document.getElementById('search-patient');
   const filterGenero = document.getElementById('filter-genero');
   const filterEspecialidad = document.getElementById('filter-especialidad');
@@ -82,11 +71,8 @@ export function initUI(pickableMeshes, onFiltersChanged, onApplyCustomJson) {
   filterClinica?.addEventListener('change', triggerFilters);
   filterRiesgo?.addEventListener('change', triggerFilters);
 
-  // ==========================================================================
-  // 4. RAYCASTER PARA DETECCIÓN DE CLICS EN PERSONAJES 3D (RÚBRICA FASE 2)
-  // ==========================================================================
   window.addEventListener('pointerdown', (event) => {
-    // Si el clic ocurrió sobre algún panel o botón del HUD, no procesar raycasting
+    
     if (event.target.closest('.top-bar, .side-legend, .console-hud, #patient-popup, .timeline-bar, .sidebar-toggle-btn')) {
       return;
     }
@@ -108,29 +94,22 @@ export function initUI(pickableMeshes, onFiltersChanged, onApplyCustomJson) {
         const data = wrapper.userData.patientData;
         selectedNode = patientNodes.find(n => n.wrapper === wrapper);
 
-        // Impresión en consola exigida por la Rúbrica de la Fase 2
         console.group(`🎯 [RAYCASTER 3D HIT] Paciente ${data.paciente_id} — ${data.nombre}`);
         console.log("Datos Clínicos y Actuariales (Santa Cruz, Bolivia):", data);
         console.table(data.historial_eventos);
         console.groupEnd();
 
-        // Cargar en la consola HUD visible en pantalla
         if (consoleOut) {
           consoleOut.value = JSON.stringify(data, null, 2);
         }
 
-        // Foco de cámara suave hacia el personaje seleccionado
         focusCameraOn(wrapper.position, 9);
 
-        // Desplegar ficha médica proyectada 2D
         populatePopup(data);
       }
     }
   });
 
-  // ==========================================================================
-  // 5. LLENADO Y CONTROLES DEL POPUP DE PACIENTE
-  // ==========================================================================
   function populatePopup(data) {
     const idBadge = document.getElementById('pop-id');
     if (idBadge) {
@@ -182,7 +161,6 @@ export function initUI(pickableMeshes, onFiltersChanged, onApplyCustomJson) {
 
   document.getElementById('btn-close-popup')?.addEventListener('click', closePopup);
 
-  // Probar clips de animación en vivo desde la ficha
   function switchSelectedPatientClip(mode) {
     if (!selectedNode || !selectedNode.actionsMap) return;
     const { walk, idle } = selectedNode.actionsMap;
@@ -198,9 +176,6 @@ export function initUI(pickableMeshes, onFiltersChanged, onApplyCustomJson) {
   document.getElementById('btn-pop-walk')?.addEventListener('click', () => switchSelectedPatientClip('walk'));
   document.getElementById('btn-pop-idle')?.addEventListener('click', () => switchSelectedPatientClip('idle'));
 
-  // ==========================================================================
-  // 6. ACCIONES DE LA CONSOLA JSON (COPIAR / APLICAR EN VIVO)
-  // ==========================================================================
   function copyJson(btn) {
     if (!consoleOut) return;
     navigator.clipboard.writeText(consoleOut.value).then(() => {
@@ -223,9 +198,6 @@ export function initUI(pickableMeshes, onFiltersChanged, onApplyCustomJson) {
     }
   });
 
-  // ==========================================================================
-  // 7. EXPORTACIÓN DE INFORME DE AUDITORÍA (CSV)
-  // ==========================================================================
   document.getElementById('btn-export-csv')?.addEventListener('click', () => {
     const visibleData = patientNodes.filter(n => n.wrapper.visible).map(n => n.data);
     if (!visibleData.length) {
@@ -260,9 +232,6 @@ export function initUI(pickableMeshes, onFiltersChanged, onApplyCustomJson) {
     document.body.removeChild(link);
   });
 
-  // ==========================================================================
-  // 8. COLAPSO / EXPANSIÓN DE LA BARRA LATERAL
-  // ==========================================================================
   const toggleSidebarBtn = document.getElementById('btn-toggle-sidebar');
   if (toggleSidebarBtn && leftSidebarEl) {
     toggleSidebarBtn.addEventListener('click', () => {
@@ -276,9 +245,6 @@ export function initUI(pickableMeshes, onFiltersChanged, onApplyCustomJson) {
   return { closePopup };
 }
 
-/**
- * Actualiza las tarjetas KPI de la barra superior
- */
 export function updateKPIs(visibleList) {
   const totalBs = visibleList.reduce((acc, p) => acc + p.costo, 0);
   const avgBs = visibleList.length ? Math.round(totalBs / visibleList.length) : 0;
@@ -295,15 +261,11 @@ export function updateKPIs(visibleList) {
   if (kpiDias) kpiDias.textContent = `${totalDays} Días UCI/Sala`;
 }
 
-/**
- * Proyecta las coordenadas 3D a la pantalla 2D con Clamping seguro (Tema 5)
- */
 export function updateProjections2D() {
   const popupEl = document.getElementById('patient-popup');
   const topBarEl = document.getElementById('main-top-bar');
   const leftSidebarEl = document.getElementById('left-sidebar');
 
-  // 1. Proyección del Pop-up con límites para que no se salga de pantalla
   if (selectedNode && selectedNode.wrapper.visible && popupEl && popupEl.style.display !== 'none') {
     projVec.copy(selectedNode.wrapper.position);
     projVec.y += 1.85;
@@ -336,7 +298,6 @@ export function updateProjections2D() {
     }
   }
 
-  // 2. Proyección de Etiquetas Flotantes en el Mundo 3D
   for (let i = 0; i < worldLabels.length; i++) {
     const lbl = worldLabels[i];
     if (lbl.viewMode !== currentViewMode) {

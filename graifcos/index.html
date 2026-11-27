@@ -4,15 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BioGraph 3D Santa Cruz, Bolivia — Auditoría Longitudinal y Clustering Clínico</title>
-
-  <!-- Hojas de Estilos Modulares -->
   <link rel="stylesheet" href="./css/main.css" />
   <link rel="stylesheet" href="./css/hud.css" />
   <link rel="stylesheet" href="./css/sidebar.css" />
   <link rel="stylesheet" href="./css/timeline.css" />
   <link rel="stylesheet" href="./css/popup.css" />
-
-  <!-- Import Map de Three.js y Tween.js -->
   <script type="importmap">
     {
       "imports": {
@@ -24,20 +20,12 @@
   </script>
 </head>
 <body>
-
-  <!-- Overlay de Carga Inicial -->
   <div id="loader-overlay">
     <div class="spinner"></div>
     <div id="loader-text">Inicializando motor 3D, Shaders GLSL y Cohorte Clínica...</div>
   </div>
-
-  <!-- Capa de Etiquetas Flotantes 2D -->
   <div id="labels-layer"></div>
-
-  <!-- Contenedor Maestro de Interfaz HUD -->
   <div id="ui-layout">
-
-    <!-- Barra Superior: KPIs, Vistas y Filtros -->
     <header class="top-bar" id="main-top-bar">
       <div class="brand-block">
         <h1>
@@ -46,8 +34,6 @@
         </h1>
         <p>Trayectorias Clínicas, Clustering Territorial y Proyección Actuarial de Siniestralidad (Costos en Bs)</p>
       </div>
-
-      <!-- Tarjetas de Métricas Clave (KPIs) -->
       <div class="kpi-group">
         <div class="kpi-card">
           <span>Afiliados Visibles</span>
@@ -66,8 +52,6 @@
           <strong id="kpi-dias-internacion" style="color: var(--accent-amber);">67 Días</strong>
         </div>
       </div>
-
-      <!-- Grupo de Controles Dinámicos (4 Vistas Espaciales) -->
       <div class="controls-group">
         <button id="btn-trayectoria" class="btn active" title="Línea de tiempo continua (Eje X=Tiempo, Eje Z=Carril)">
           📈 Trayectoria
@@ -81,20 +65,15 @@
         <button id="btn-siniestralidad" class="btn" title="Ordenamiento ascendente por costo acumulado (Bs)">
           💰 Siniestralidad
         </button>
-
-        <!-- Buscador en tiempo real -->
         <div class="search-box">
           <span class="search-icon">🔍</span>
           <input type="text" id="search-patient" class="search-input" placeholder="Buscar paciente..." />
         </div>
-
-        <!-- Filtros Combinados -->
         <select id="filter-genero" class="btn" title="Filtrar por sexo">
           <option value="TODOS">🚻 Sexo: Todos</option>
           <option value="M">🧑 Hombres (hombre1/2)</option>
           <option value="F">👩 Mujeres (mujer1/2)</option>
         </select>
-
         <select id="filter-especialidad" class="btn" title="Filtrar por especialidad">
           <option value="TODAS">🏥 Especialidades (Todas)</option>
           <option value="Cardiología">Cardiología</option>
@@ -103,7 +82,6 @@
           <option value="Neurología">Neurología</option>
           <option value="Pediatría">Pediatría</option>
         </select>
-
         <select id="filter-clinica" class="btn" title="Filtrar por centro médico en Santa Cruz">
           <option value="TODAS">📍 Prestadores SCZ (Todos)</option>
           <option value="Clínica Incor">Clínica Incor (Equipetrol)</option>
@@ -111,7 +89,6 @@
           <option value="Clínica Las Américas">Clínica Las Américas (Sur)</option>
           <option value="Clínica Buena Salud">Clínica Buena Salud (Norte)</option>
         </select>
-
         <select id="filter-riesgo" class="btn" title="Filtrar por nivel de severidad/riesgo clínico">
           <option value="TODOS">⚡ Riesgo: Todos</option>
           <option value="Crítico">Crítico (UCI / Cirugía mayor)</option>
@@ -119,40 +96,30 @@
           <option value="Medio">Medio (Pediatría / Procedimientos)</option>
           <option value="Bajo">Bajo (Ambulatorio / Monitoreo)</option>
         </select>
-
-        <!-- Presets de Cámara (Tema 5: Proyección y Vistas) -->
         <select id="camera-presets" class="btn" title="Cambiar ángulo de cámara">
           <option value="perspective">🎥 Cámara: Perspectiva</option>
           <option value="isometric">📐 Cámara: Isométrica (Tema 5)</option>
           <option value="topDown">🔝 Cámara: Cenital (Mapa 2D)</option>
           <option value="frontal">👁️ Cámara: Frontal (Timeline)</option>
         </select>
-
-        <!-- Exportación de Reporte CSV para Auditoría Actuarial -->
         <button id="btn-export-csv" class="btn btn-secondary" title="Exportar reporte de auditoría en formato CSV">
           📊 Exportar CSV
         </button>
-
-        <!-- Carga de Modelos Externos -->
         <label class="btn" title="Cargar archivos GLB adicionales desde el disco">
           📂 Cargar .GLB
           <input type="file" id="glb-upload" accept=".glb,.gltf" multiple style="display:none;" />
         </label>
       </div>
     </header>
-
-    <!-- Columna Izquierda: Leyenda, Rúbrica de la Materia y Consola JSON -->
     <div class="left-column" id="left-sidebar">
       <button id="btn-toggle-sidebar" class="sidebar-toggle-btn" title="Ocultar o desplegar panel lateral">
         ◀ Ocultar
       </button>
-
       <aside class="side-legend">
         <div class="problem-box">
           <strong>Problema Científico / Técnico (Santa Cruz)</strong>
           Consolidar, estructurar y analizar grandes volúmenes de atenciones clínicas de múltiples prestadores de salud en Santa Cruz de la Sierra. Permite identificar picos estacionales de demanda, distribuir personal médico por zonas geográficas, auditar y prevenir inconsistencias o sobrecostos, y proyectar la siniestralidad acumulada para la aseguradora.
         </div>
-
         <h3>Especialidades (Emblemas 3D sobre la Cabeza)</h3>
         <div class="legend-item">
           <div class="legend-left"><span class="dot" style="color:#FF3B30;background:#FF3B30;"></span>Cardiología</div>
@@ -174,8 +141,6 @@
           <div class="legend-left"><span class="dot" style="color:#34C759;background:#34C759;"></span>Pediatría</div>
           <span class="shape-tag">★ Dodecaedro Pentagonal</span>
         </div>
-
-        <!-- Rúbrica Académica del Proyecto de Computación Gráfica -->
         <div class="course-badges">
           <div><strong>Tema 4 (Transformaciones):</strong> Instanciación afín $M = T \cdot R \cdot S$ e interpolación de posiciones y rotaciones con <code>Tween.js</code>.</div>
           <div><strong>Tema 5 (Visualización y Cámaras):</strong> Conmutación <code>Perspectiva</code> vs <code>Isométrica Ortogonal</code>, <code>Shadow Mapping</code> y <code>Polygon Offset</code>.</div>
@@ -183,8 +148,6 @@
           <div><strong>Modelos 3D Mixamo:</strong> <code>hombre1/2.glb</code> y <code>mujer1/2.glb</code> con <code>AnimationMixer</code> y fijación de hueso Hips (in-place).</div>
         </div>
       </aside>
-
-      <!-- Consola HUD Raycaster (Rúbrica Fase 2: Inspección y Edición en Vivo) -->
       <section class="console-hud">
         <div class="console-header">
           <span>RAYCASTER JSON (Inspección y Edición)</span>
@@ -196,8 +159,6 @@
         <textarea id="console-output" spellcheck="false">Haz clic sobre cualquier paciente 3D en la escena para inspeccionar su estructura JSON, o pega aquí modificaciones y pulsa "Aplicar"...</textarea>
       </section>
     </div>
-
-    <!-- Barra Inferior: Reproductor y Scrubber Temporal (2026) -->
     <div class="timeline-bar" id="timeline-container">
       <div class="timeline-header">
         <div class="timeline-title">
@@ -232,10 +193,7 @@
         </div>
       </div>
     </div>
-
   </div>
-
-  <!-- Ficha Médica / Pop-up 2D Proyectado en Pantalla -->
   <div id="patient-popup">
     <div class="popup-header">
       <div class="popup-header-left">
@@ -244,7 +202,6 @@
       </div>
       <button class="popup-close" id="btn-close-popup" title="Cerrar ficha">✕</button>
     </div>
-
     <div class="popup-grid">
       <div><span>Sexo / Edad</span><strong id="pop-sexo-edad">-</strong></div>
       <div><span>Prestador Clínico</span><strong id="pop-clinica">-</strong></div>
@@ -256,28 +213,21 @@
       <div style="grid-column: span 2;"><span>Comorbilidad Previa</span><strong id="pop-comorbilidad" style="color:#cbd5e1;">-</strong></div>
       <div><span>Estancia Hospitalaria</span><strong id="pop-anim">-</strong></div>
     </div>
-
     <div class="inflexion-alert">
       <strong>⚠️ Auditoría / Punto de Inflexión de Gasto:</strong>
       <span id="pop-inflexion">-</span>
     </div>
-
     <div class="popup-anim-controls">
       <button id="btn-pop-walk" title="Reproducir animación de marcha">🚶 Marcha (Clip 1)</button>
       <button id="btn-pop-idle" title="Reproducir animación de reposo">🧍 Reposo (Clip 2)</button>
       <button id="btn-pop-copy" title="Copiar ficha al portapapeles">📋 Copiar JSON</button>
     </div>
-
     <div class="timeline-mini">
       <h4>Trayectoria Longitudinal (Patient Journey en Santa Cruz)</h4>
       <div id="pop-historial"></div>
     </div>
   </div>
-
-  <!-- Contenedor del Canvas WebGL 3D -->
   <div id="canvas-container"></div>
-
-  <!-- Script Modular Principal -->
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>

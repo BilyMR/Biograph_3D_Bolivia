@@ -1,7 +1,3 @@
-/* ==========================================================================
-   BioGraph 3D — Barra Lateral (Leyenda Clínica, Rúbrica CG y Consola HUD)
-   ========================================================================== */
-
 .left-column {
   flex: 1;
   min-height: 0;
@@ -14,13 +10,11 @@
   transition: transform 0.35s ease, opacity 0.3s ease;
   position: relative;
 }
-
 .left-column.collapsed {
   transform: translateX(-360px);
   opacity: 0;
   pointer-events: none;
 }
-
 .sidebar-toggle-btn {
   pointer-events: auto;
   position: absolute;
@@ -38,12 +32,10 @@
   transition: all 0.2s ease;
   z-index: 20;
 }
-
 .sidebar-toggle-btn:hover {
   background: rgba(56, 189, 248, 0.2);
   border-color: var(--accent);
 }
-
 .side-legend {
   pointer-events: auto;
   flex: 1;
@@ -56,7 +48,6 @@
   padding: 12px 14px;
   box-shadow: var(--panel-shadow);
 }
-
 .side-legend h3 {
   font-size: 0.70rem;
   text-transform: uppercase;
@@ -64,7 +55,6 @@
   color: var(--accent);
   margin-bottom: 7px;
 }
-
 .problem-box {
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid rgba(56, 189, 248, 0.25);
@@ -77,7 +67,6 @@
   color: #e2e8f0;
   user-select: text;
 }
-
 .problem-box strong {
   color: var(--accent-emerald);
   display: block;
@@ -86,7 +75,6 @@
   letter-spacing: 0.5px;
   margin-bottom: 3px;
 }
-
 .legend-item {
   display: flex;
   align-items: center;
@@ -97,13 +85,11 @@
   border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.03);
 }
-
 .legend-left {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-
 .dot {
   width: 9px;
   height: 9px;
@@ -111,7 +97,6 @@
   display: inline-block;
   box-shadow: 0 0 8px currentColor;
 }
-
 .shape-tag {
   font-size: 0.63rem;
   color: #94a3b8;
@@ -120,7 +105,6 @@
   border-radius: 4px;
   border: 1px solid rgba(148, 163, 184, 0.2);
 }
-
 .course-badges {
   margin-top: 8px;
   padding-top: 8px;
@@ -131,7 +115,6 @@
   font-size: 0.65rem;
   color: #cbd5e1;
 }
-
 .course-badges div {
   background: rgba(15, 23, 42, 0.72);
   border-left: 3px solid var(--accent);
@@ -139,8 +122,6 @@
   border-radius: 4px;
   line-height: 1.3;
 }
-
-/* Consola HUD Raycaster */
 .console-hud {
   pointer-events: auto;
   flex-shrink: 0;
@@ -155,7 +136,6 @@
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
   user-select: text;
 }
-
 .console-header {
   display: flex;
   justify-content: space-between;
@@ -166,12 +146,10 @@
   font-size: 0.66rem;
   gap: 6px;
 }
-
 .console-actions {
   display: flex;
   gap: 5px;
 }
-
 .console-btn {
   background: rgba(52, 211, 153, 0.18);
   color: #34d399;
@@ -183,12 +161,10 @@
   cursor: pointer;
   transition: all 0.15s ease;
 }
-
 .console-btn:hover {
   background: #34d399;
   color: #050811;
 }
-
 #console-output {
   width: 100%;
   color: #cbd5e1;
